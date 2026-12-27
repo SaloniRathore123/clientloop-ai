@@ -1,15 +1,93 @@
 [
-  { "capability": "code", "source": "Uploaded archive clientloop-ai-main.zip: TanStack Start app (landing, sign-in pages, clients, client detail, new meeting with review; home, settings and meeting detail are placeholders in the source)", "outcome": "migrate", "status": "pending", "next_action": "Copy source, build, run tests, check pages" },
-  { "capability": "schema", "source": "drizzle/migrations 0000-0003 in the archive (10 tables, access rules, triggers, reserve_extraction, save_meeting, sign-up profile trigger)", "outcome": "migrate", "status": "pending", "next_action": "Apply the four migrations unchanged to Lovable Cloud" },
-  { "capability": "records", "source": "Previous project's Lovable Cloud database; no export in the archive", "outcome": "migrate", "status": "pending", "next_action": "Ask for CSV exports of profiles, clients, projects, meetings, tasks, decisions, requirements, followups, ai_usage, waitlist" },
-  { "capability": "auth identities", "source": "Previous project's email and password accounts; no user export in the archive", "outcome": "migrate", "status": "pending", "next_action": "Ask for a CSV of user ids and emails (no passwords); map original ids to new ids on the server at import; each user verifies their email and sets a new password" },
-  { "capability": "authentication", "source": "Email and password on /login, /signup, /forgot-password, /reset-password", "outcome": "migrate", "status": "pending", "next_action": "Turn on email sign-in in this project and verify sign-up and sign-in" },
-  { "capability": "authorization", "source": "Own-rows-only policies, composite same-owner references, plan and usage read-only from the browser", "outcome": "migrate", "status": "pending", "next_action": "Run the database tests; second-user check" },
-  { "capability": "uploaded file bytes", "source": "None: the app stores no files", "outcome": "absent", "status": "done", "next_action": "" },
-  { "capability": "AI features", "source": "Meeting extraction through the Lovable AI gateway (src/lib/extraction.server.ts, model openai/gpt-6-astra)", "outcome": "preserve", "status": "pending", "next_action": "Enable the gateway here, regenerate model types, run one extraction" },
-  { "capability": "external providers", "source": "Google Fonts only; no payments, email or analytics services", "outcome": "preserve", "status": "pending", "next_action": "Confirm in the running app" },
-  { "capability": "public endpoints, callbacks, webhooks, schedules", "source": "None in the archive (no src/routes/api)", "outcome": "absent", "status": "done", "next_action": "" },
-  { "capability": "secrets", "source": ".env in the archive held only the previous backend's public connection values (not read, not copied)", "outcome": "replace", "status": "done", "next_action": "" },
-  { "capability": "cutover", "source": "Source app published from the previous project", "outcome": "pending", "status": "pending", "next_action": "Publish when data and users are in" },
-  { "capability": "verification", "source": "-", "outcome": "pending", "status": "pending", "next_action": "Build, tests, sign-up, client create/edit/delete, extraction and save, second-user check" }
+  {
+    "capability": "code",
+    "source": "Uploaded archive clientloop-ai-main.zip: TanStack Start app (landing, sign-in pages, clients, client detail, new meeting with review; home, settings and meeting detail are placeholders in the source)",
+    "outcome": "migrate",
+    "status": "migrated",
+    "next_action": "Build OK and the 20 tests pass; landing, log-in, sign-up, forgot and reset password pages checked in the running app. Signed-in pages not exercised in the browser (test user was declined)"
+  },
+  {
+    "capability": "schema",
+    "source": "drizzle/migrations 0000-0003 in the archive (10 tables, access rules, triggers, reserve_extraction, save_meeting, sign-up profile trigger)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "records",
+    "source": "Previous project's Lovable Cloud database; no export in the archive",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Ask for CSV exports of profiles, clients, projects, meetings, tasks, decisions, requirements, followups, ai_usage, waitlist"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Previous project's email and password accounts; no user export in the archive",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Ask for a CSV of user ids and emails (no passwords); map original ids to new ids on the server at import; each user verifies their email and sets a new password"
+  },
+  {
+    "capability": "authentication",
+    "source": "Email and password on /login, /signup, /forgot-password, /reset-password",
+    "outcome": "migrate",
+    "status": "migrated",
+    "next_action": "Email sign-in is on; an unknown account is rejected by the new backend. Open: a real sign-up, email confirmation and password reset"
+  },
+  {
+    "capability": "authorization",
+    "source": "Own-rows-only policies, composite same-owner references, plan and usage read-only from the browser",
+    "outcome": "migrate",
+    "status": "migrated",
+    "next_action": "Database tests pass (limit not callable from the browser, other user's client refused). Open: second-user check in the running app"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "None: the app stores no files",
+    "outcome": "absent",
+    "status": "done",
+    "next_action": ""
+  },
+  {
+    "capability": "AI features",
+    "source": "Meeting extraction through the Lovable AI gateway (src/lib/extraction.server.ts, model openai/gpt-6-astra)",
+    "outcome": "preserve",
+    "status": "migrated",
+    "next_action": "Gateway enabled, model openai/gpt-6-astra available, types regenerated. Open: one real extraction as a signed-in user"
+  },
+  {
+    "capability": "external providers",
+    "source": "Google Fonts only; no payments, email or analytics services",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "public endpoints, callbacks, webhooks, schedules",
+    "source": "None in the archive (no src/routes/api)",
+    "outcome": "absent",
+    "status": "done",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": ".env in the archive held only the previous backend's public connection values (not read, not copied)",
+    "outcome": "replace",
+    "status": "done",
+    "next_action": ""
+  },
+  {
+    "capability": "cutover",
+    "source": "Source app published from the previous project",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Publish when data and users are in"
+  },
+  {
+    "capability": "verification",
+    "source": "-",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Done: build, 20 tests, landing, login error, auth pages, signed-out redirect. Open (test user was declined): sign-up, client create/edit/delete, extraction and save, second-user check, imported user's first sign-in"
+  }
 ]
