@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { dueSoonLimit } from "@/lib/task-rules";
 
 // All reads and writes here run as the signed-in user; the database only returns and
 // accepts that user's own rows.
@@ -31,7 +32,72 @@ export const clientKeys = {
   all: ["clients"] as const,
   list: (today: string) => ["clients", "list", today] as const,
   detail: (id: string) => ["clients", "detail", id] as const,
+  home: (today: string) => ["clients", "home", today] as const,
+  meeting: (id: string) => ["clients", "meeting", id] as const,
 };
+
+/** Open tasks that are overdue, due within 7 days of the given date, or have no date. */
+export const homeTasksOptions = (today: string) =>
+  queryOptions({
+    queryKey: clientKeys.home(today),
+    queryFn: async () =>
+      rowsOf(
+        await supabase
+          .from("tasks")
+          .select("id, title, due_date, priority, status, client_id, meeting_id, clients(name)")
+          .eq("status", "open")
+          .or(`due_date.is.null,due_date.lte.${dueSoonLimit(today)}`)
+          .order("due_date", { ascending: true, nullsFirst: false })
+          .order("created_at")
+          .order("id"),
+      ),
+  });
+
+export const meetingOptions = (id: string) =>
+  queryOptions({
+    queryKey: [...clientKeys.meeting(id), "meeting"] as const,
+    queryFn: async () =>
+      check(
+        await supabase
+          .from("meetings")
+          .select("id, meeting_date, summary, raw_notes, client_id, clients(name)")
+          .eq("id", id)
+          .maybeSingle(),
+      ),
+  });
+
+/** A meeting's tasks, decisions and requirements, in the order they were saved. */
+export const meetingItemsOptions = (id: string) =>
+  queryOptions({
+    queryKey: [...clientKeys.meeting(id), "items"] as const,
+    queryFn: async () => {
+      const [tasks, decisions, requirements] = await Promise.all([
+        supabase
+          .from("tasks")
+          .select("id, title, due_date, priority, status, source_quote")
+          .eq("meeting_id", id)
+          .order("created_at", { ascending: false })
+          .order("id"),
+        supabase
+          .from("decisions")
+          .select("id, text, source_quote")
+          .eq("meeting_id", id)
+          .order("created_at", { ascending: false })
+          .order("id"),
+        supabase
+          .from("requirements")
+          .select("id, text, type, source_quote")
+          .eq("meeting_id", id)
+          .order("created_at", { ascending: false })
+          .order("id"),
+      ]);
+      return {
+        tasks: rowsOf(tasks),
+        decisions: rowsOf(decisions),
+        requirements: rowsOf(requirements),
+      };
+    },
+  });
 
 export const clientsListOptions = (today: string) =>
   queryOptions({

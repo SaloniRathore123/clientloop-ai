@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dueState, showProjectPicker } from "@/lib/task-rules";
+import { dueState, groupHomeTasks, showProjectPicker, todayISO } from "@/lib/task-rules";
 
 describe("task due dates", () => {
   const today = "2026-12-26";
@@ -20,6 +20,42 @@ describe("task due dates", () => {
 
   it("never flags a task without a date", () => {
     expect(dueState(null, today)).toBe("none");
+  });
+});
+
+describe("home task groups", () => {
+  const today = "2026-12-27";
+  const task = (id: string, due_date: string | null, status = "open") => ({ id, due_date, status });
+  const ids = (list: { id: string }[]) => list.map((t) => t.id);
+
+  it("puts open tasks into Overdue, Due in next 7 days and No date, earliest first", () => {
+    const groups = groupHomeTasks(
+      [
+        task("yesterday", "2026-12-26"),
+        task("last-week", "2026-12-20"),
+        task("in-7-days", "2027-01-03"),
+        task("today", "2026-12-27"),
+        task("undated", null),
+      ],
+      today,
+    );
+    expect(ids(groups.overdue)).toEqual(["last-week", "yesterday"]);
+    expect(ids(groups.dueSoon)).toEqual(["today", "in-7-days"]);
+    expect(ids(groups.noDate)).toEqual(["undated"]);
+  });
+
+  it("leaves out finished tasks and tasks due later than 7 days", () => {
+    const groups = groupHomeTasks(
+      [task("done", "2026-12-20", "done"), task("in-8-days", "2027-01-04")],
+      today,
+    );
+    expect(groups).toEqual({ overdue: [], dueSoon: [], noDate: [] });
+  });
+
+  it("takes today from the user's local clock, not UTC", () => {
+    // 23:30 local time on the 27th stays the 27th, whatever the UTC date is.
+    expect(todayISO(new Date(2026, 11, 27, 23, 30))).toBe("2026-12-27");
+    expect(todayISO(new Date(2026, 11, 28, 0, 30))).toBe("2026-12-28");
   });
 });
 
