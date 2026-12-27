@@ -39,7 +39,7 @@
     "source": "Own-rows-only policies, composite same-owner references, plan and usage read-only from the browser",
     "outcome": "migrate",
     "status": "migrated",
-    "next_action": "Database tests pass (limit not callable from the browser, other user's client refused). Open: second-user check in the running app"
+    "next_action": "Checked on the live database 2026-12-27 (rolled back, no data kept): limit not callable from the browser, plan and usage not writable, other user's client refused and invisible. Open: second-user check in the running app"
   },
   {
     "capability": "uploaded file bytes",
@@ -88,6 +88,6 @@
     "source": "-",
     "outcome": "pending",
     "status": "pending",
-    "next_action": "Done: build, 20 tests, landing, login error, auth pages, signed-out redirect. Open (test user was declined): sign-up, client create/edit/delete, extraction and save, second-user check, imported user's first sign-in"
+    "next_action": "Done: build, typecheck, 20 tests; live database check of Free 5 / Pro 100 limits, released failed call, all-or-nothing and repeat-safe save (rolled back). Open: sign-up, extraction and save clicked through in the running app, truly simultaneous requests, imported user's first sign-in. Lint reports formatting-only differences"
   }
 ]
