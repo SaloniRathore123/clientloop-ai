@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798360972457,
+      "tag": "0000_create_clientloop_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798360992364,
+      "tag": "0001_cover_composite_foreign_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798361026967,
+      "tag": "0002_meeting_extraction_limit_and_save",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798361049447,
+      "tag": "0003_create_profile_on_signup",
+      "breakpoints": true
+    }
+  ]
+}

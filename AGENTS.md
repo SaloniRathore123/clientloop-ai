@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The product plan is in `.lovable/plan/`. Sign-in is Lovable Cloud email and password on the app's own pages (`/login`, `/signup`, `/forgot-password`, `/reset-password`). Why: paths fixed by the plan; the source's hosted sign-in is not available here.
+- `AuthProvider` in `src/hooks/use-auth.tsx` holds the only `onAuthStateChange` listener; pages read `useAuth()`. Why: a second listener thrashes the router and cache.
+- Signed-in pages live under `src/routes/_authenticated/`; the signed-in home is `/home`. Why: paths fixed by the plan.
+- Server logic (AI calls, limits, delete-all) is `createServerFn` with `requireSupabaseAuth`, not edge functions. Why: this stack has no edge functions.
+- Every table carries `user_id` (the auth user id, no key to `auth.users`); child rows reference parents through composite foreign keys that include `user_id`, and RLS compares it to the signed-in user. Why: a row may only point at the same user's data.
+- `profiles.plan` and `ai_usage` are never writable from the browser; change them only in server code. Why: plan limits must not be bypassable.
+- Meeting notes are never logged on the server. Why: they are private client material.
